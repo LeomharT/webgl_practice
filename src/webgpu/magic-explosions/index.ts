@@ -1,16 +1,30 @@
 import CameraControls from 'camera-controls';
 import { Inspector } from 'three/examples/jsm/inspector/Inspector.js';
 import { SkyMesh } from 'three/examples/jsm/objects/SkyMesh.js';
+import { Fn, length, texture, uv, vec2 } from 'three/tsl';
 import {
   MathUtils,
+  Mesh,
+  MeshBasicNodeMaterial,
   PCFShadowMap,
   PerspectiveCamera,
+  PlaneGeometry,
   Scene,
+  SRGBColorSpace,
+  TextureLoader,
   Timer,
   Vector3,
   WebGPURenderer,
 } from 'three/webgpu';
 CameraControls.install({ THREE: await import('three') });
+
+/**
+ * Loaders
+ */
+const textureLoader = new TextureLoader();
+
+const floorTexture = textureLoader.load('/floor-color.jpg');
+floorTexture.colorSpace = SRGBColorSpace;
 
 const sizes = {
   width: window.innerWidth,
@@ -51,6 +65,7 @@ const timer = new Timer();
  * World
  */
 
+// Sky
 const sky = new SkyMesh();
 sky.scale.setScalar(1000);
 scene.add(sky);
@@ -88,8 +103,28 @@ const skyChanged = () => {
 };
 
 skyChanged();
+skyGui.close();
 skyGui.add(effectController, 'elevation', 0, 360, 0.1).onChange(skyChanged);
 skyGui.add(effectController, 'azimuth', 0, 360, 1).onChange(skyChanged);
+
+// Floor
+const floorGeometry = new PlaneGeometry(10, 10, 32, 32);
+const floorMaterial = new MeshBasicNodeMaterial({ transparent: true });
+floorMaterial.colorNode = Fn(() => {
+  const color = texture(floorTexture, uv());
+  return color;
+})();
+floorMaterial.opacityNode = Fn(() => {
+  const dist = length(uv().sub(vec2(0.5)))
+    .smoothstep(0.2, 0.5)
+    .oneMinus();
+
+  return dist;
+})();
+
+const floor = new Mesh(floorGeometry, floorMaterial);
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
 
 /**
  * Events
