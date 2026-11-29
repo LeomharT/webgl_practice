@@ -1,0 +1,117 @@
+import CameraControls from 'camera-controls';
+import { Inspector } from 'three/examples/jsm/inspector/Inspector.js';
+import { SkyMesh } from 'three/examples/jsm/objects/SkyMesh.js';
+import {
+  MathUtils,
+  PCFShadowMap,
+  PerspectiveCamera,
+  Scene,
+  Timer,
+  Vector3,
+  WebGPURenderer,
+} from 'three/webgpu';
+CameraControls.install({ THREE: await import('three') });
+
+const sizes = {
+  width: window.innerWidth,
+  height: window.innerHeight,
+  pixelRatio: Math.min(2, devicePixelRatio),
+};
+
+/**
+ * Setups
+ */
+
+const renderer = new WebGPURenderer({
+  alpha: true,
+  antialias: true,
+});
+renderer.setSize(sizes.width, sizes.height);
+renderer.setPixelRatio(sizes.pixelRatio);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = PCFShadowMap;
+renderer.setAnimationLoop(render);
+document.querySelector('#root')?.append(renderer.domElement);
+
+const inspector = new Inspector();
+renderer.inspector = inspector;
+
+const scene = new Scene();
+
+const camera = new PerspectiveCamera(75, sizes.width / sizes.height, 0.1, 1000);
+camera.position.set(3, 3, 3);
+camera.lookAt(scene.position);
+
+const controls = new CameraControls(camera, renderer.domElement);
+controls.dollySpeed = 0.254;
+
+const timer = new Timer();
+
+/**
+ * World
+ */
+
+const sky = new SkyMesh();
+sky.scale.setScalar(1000);
+scene.add(sky);
+
+const skyGui = inspector.createParameters('Sky');
+
+const effectController = {
+  turbidity: 5.5,
+  rayleigh: 1.25,
+  mieCoefficient: 0.02,
+  mieDirectionalG: 0.35,
+  elevation: 0.4,
+  azimuth: 52,
+  cloudCoverage: 0.4,
+  cloudDensity: 0.4,
+  cloudElevation: 0.5,
+};
+const sun = new Vector3();
+
+const skyChanged = () => {
+  sky.turbidity.value = effectController.turbidity;
+  sky.rayleigh.value = effectController.rayleigh;
+  sky.mieCoefficient.value = effectController.mieCoefficient;
+  sky.mieDirectionalG.value = effectController.mieDirectionalG;
+  sky.cloudCoverage.value = effectController.cloudCoverage;
+  sky.cloudDensity.value = effectController.cloudDensity;
+  sky.cloudElevation.value = effectController.cloudElevation;
+
+  const phi = MathUtils.degToRad(90 - effectController.elevation);
+  const theta = MathUtils.degToRad(effectController.azimuth);
+
+  sun.setFromSphericalCoords(1, phi, theta);
+
+  sky.sunPosition.value.copy(sun);
+};
+
+skyChanged();
+skyGui.add(effectController, 'elevation', 0, 360, 0.1).onChange(skyChanged);
+skyGui.add(effectController, 'azimuth', 0, 360, 1).onChange(skyChanged);
+
+/**
+ * Events
+ */
+function render() {
+  // Update
+  timer.update();
+  const dt = timer.getDelta();
+
+  controls.update(dt);
+
+  // Render
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  sizes.width = window.innerWidth;
+  sizes.height = window.innerHeight;
+  sizes.pixelRatio = Math.min(2, window.devicePixelRatio);
+
+  renderer.setSize(sizes.width, sizes.height);
+
+  camera.aspect = sizes.width / sizes.height;
+  camera.updateProjectionMatrix();
+});
