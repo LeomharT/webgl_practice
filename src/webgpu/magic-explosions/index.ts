@@ -1,7 +1,8 @@
 import CameraControls from 'camera-controls';
 import { Inspector } from 'three/examples/jsm/inspector/Inspector.js';
 import { SkyMesh } from 'three/examples/jsm/objects/SkyMesh.js';
-import { Fn, length, texture, uv, vec2 } from 'three/tsl';
+import { bloom } from 'three/examples/jsm/tsl/display/BloomNode.js';
+import { Fn, length, pass, texture, uv, vec2 } from 'three/tsl';
 import {
   MathUtils,
   Mesh,
@@ -9,6 +10,7 @@ import {
   PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
+  RenderPipeline,
   Scene,
   SRGBColorSpace,
   TextureLoader,
@@ -60,6 +62,19 @@ const controls = new CameraControls(camera, renderer.domElement);
 controls.dollySpeed = 0.254;
 
 const timer = new Timer();
+
+/**
+ * Post progressing
+ */
+
+const renderPipline = new RenderPipeline(renderer);
+const scenePass = pass(scene, camera);
+const scenePassColor = scenePass.getTextureNode('output');
+const bloomPass = bloom(scenePassColor);
+bloomPass.threshold.value = 0;
+bloomPass.strength.value = 0.05;
+
+renderPipline.outputNode = scenePassColor.add(bloomPass);
 
 /**
  * World
@@ -137,7 +152,7 @@ function render() {
   controls.update(dt);
 
   // Render
-  renderer.render(scene, camera);
+  renderPipline.render();
 }
 
 window.addEventListener('resize', () => {
