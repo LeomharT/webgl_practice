@@ -36,6 +36,10 @@ viewer.addHandler('open-failed', (event) => {
   console.error(event);
 });
 
+viewer.addHandler('update-viewport', (e) => {
+  transform.scale = viewer.viewport.viewportToImageZoom(viewer.viewport.getZoom(true));
+});
+
 viewer.canvas.addEventListener(
   'wheel',
   (e) => {
@@ -54,9 +58,6 @@ viewer.canvas.addEventListener(
 
     viewer.viewport.zoomTo(next, point, true);
     viewer.viewport.applyConstraints(true);
-
-    // Sync transform
-    transform.scale = viewer.viewport.getZoom(true);
   },
   { passive: false },
 );
@@ -79,8 +80,6 @@ viewer.canvas.addEventListener('pointermove', (e) => {
 
   const dx = e.offsetX - startCoord.x;
   const dy = e.offsetY - startCoord.y;
-
-  console.log(dx);
 
   const dleta = viewer.viewport.deltaPointsFromPixels(new OpenSeadragon.Point(dx, dy), true);
   viewer.viewport.panBy(dleta.negate(), true);
