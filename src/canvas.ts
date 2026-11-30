@@ -23,6 +23,7 @@ const viewer = OpenSeadragon({
   degrees: 0,
   animationTime: 0,
   mouseNavEnabled: false,
+  imageSmoothingEnabled: false,
 });
 viewer.canvas.style.outline = 'none';
 
