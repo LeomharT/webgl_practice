@@ -1,7 +1,14 @@
+import { Colors } from '@blueprintjs/colors';
 import OpenSeadragon from 'openseadragon';
 
 const clamp = (value: number, min: number, max: number) => {
   return Math.max(min, Math.min(value, max));
+};
+
+const sizes = {
+  width: window.innerWidth,
+  height: window.innerHeight,
+  pixelRatio: Math.min(2, window.devicePixelRatio),
 };
 
 const container = document.querySelector('#root') as HTMLDivElement;
@@ -24,6 +31,8 @@ const viewer = OpenSeadragon({
   animationTime: 0,
   mouseNavEnabled: false,
   imageSmoothingEnabled: false,
+  preserveImageSizeOnResize: true,
+  autoResize: true,
 });
 viewer.canvas.style.outline = 'none';
 
@@ -42,6 +51,16 @@ viewer.addHandler('update-viewport', () => {
   const translate = viewer.viewport.pixelFromPoint(new OpenSeadragon.Point(0, 0), true);
   transform.x = translate.x;
   transform.y = translate.y;
+
+  render();
+});
+
+viewer.addHandler('resize', () => {
+  const { x, y } = viewer.viewport.getContainerSize();
+  sizes.width = x;
+  sizes.height = y;
+
+  resizeCanvas();
 });
 
 viewer.canvas.addEventListener(
@@ -91,3 +110,59 @@ viewer.canvas.addEventListener('pointermove', (e) => {
   startCoord.x = e.offsetX;
   startCoord.y = e.offsetY;
 });
+
+// Canvas
+
+const canvas = document.createElement('canvas');
+canvas.style.position = 'absolute';
+canvas.style.inset = '0';
+canvas.style.pointerEvents = 'none';
+container.append(canvas);
+
+const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+
+function resizeCanvas() {
+  canvas.width = sizes.width * sizes.pixelRatio;
+  canvas.height = sizes.height * sizes.pixelRatio;
+
+  canvas.style.width = sizes.width + 'px';
+  canvas.style.height = sizes.height + 'px';
+
+  render();
+}
+
+function clean() {
+  ctx.save();
+
+  ctx.resetTransform();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.restore();
+}
+
+function render() {
+  // Clean last frame
+  clean();
+
+  // Render scene
+  drawRobot();
+}
+
+function drawRobot() {
+  ctx.save();
+
+  const scale = sizes.pixelRatio * transform.scale;
+
+  ctx.setTransform(
+    scale,
+    0,
+    0,
+    scale,
+    transform.x * sizes.pixelRatio,
+    transform.y * sizes.pixelRatio,
+  );
+  ctx.fillStyle = Colors.BLUE1;
+  ctx.fillRect(0, 0, 2000, 2000);
+
+  ctx.restore();
+}
