@@ -1,5 +1,3 @@
 import sharp from 'sharp';
 
-console.log(sharp);
-
-sharp({});
+const output = await sharp('./public/output');
