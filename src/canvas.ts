@@ -25,7 +25,6 @@ const viewer = OpenSeadragon({
   mouseNavEnabled: false,
 });
 viewer.canvas.style.outline = 'none';
-viewer.setMouseNavEnabled(false);
 
 viewer.addHandler('open', () => {
   console.log('DZI loaded');
@@ -36,8 +35,12 @@ viewer.addHandler('open-failed', (event) => {
   console.error(event);
 });
 
-viewer.addHandler('update-viewport', (e) => {
+viewer.addHandler('update-viewport', () => {
   transform.scale = viewer.viewport.viewportToImageZoom(viewer.viewport.getZoom(true));
+
+  const translate = viewer.viewport.pixelFromPoint(new OpenSeadragon.Point(0, 0), true);
+  transform.x = translate.x;
+  transform.y = translate.y;
 });
 
 viewer.canvas.addEventListener(
