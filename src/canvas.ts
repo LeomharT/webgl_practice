@@ -224,6 +224,9 @@ function drawRobot(x: number, y: number, theta: number = 0) {
   ctx.beginPath();
   ctx.arc(0, 0, radius, 0, Math.PI * 2);
   ctx.fill();
+
+  // Cancel the shadow above
+  ctx.shadowColor = 'transparent';
   ctx.stroke();
 
   ctx.restore();
