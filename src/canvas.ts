@@ -46,6 +46,7 @@ viewer.canvas.style.outline = 'none';
 
 viewer.addHandler('open', () => {
   console.log('DZI loaded');
+  viewer.viewport.zoomTo(5);
   transform.scale = viewer.viewport.getZoom(true);
 });
 
