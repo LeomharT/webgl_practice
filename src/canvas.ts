@@ -52,6 +52,7 @@ const viewer = OpenSeadragon({
   preserveImageSizeOnResize: true,
   autoResize: true,
   constrainDuringPan: false,
+  maxZoomLevel: 10,
 });
 viewer.canvas.style.outline = 'none';
 
@@ -215,6 +216,11 @@ function drawRobot(x: number, y: number, theta: number = 0) {
 
   // Robot size
   ctx.save();
+
+  ctx.fillStyle = Colors.GREEN1;
+  ctx.beginPath();
+  ctx.arc(0, 0, 32, 0, Math.PI * 2);
+  ctx.fill();
 
   ctx.restore();
 
