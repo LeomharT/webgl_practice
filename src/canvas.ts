@@ -11,6 +11,13 @@ const sizes = {
   pixelRatio: Math.min(2, window.devicePixelRatio),
 };
 
+const mapMeta = {
+  width: 7865,
+  height: 6498,
+  origin: [-260.50182054114464, -321.37260119889703, 0],
+  resolution: 0.0500000007,
+};
+
 const container = document.querySelector('#root') as HTMLDivElement;
 container.style.width = '100vw';
 container.style.height = '100vh';
@@ -162,7 +169,13 @@ function drawRobot() {
     transform.y * sizes.pixelRatio,
   );
   ctx.fillStyle = Colors.BLUE1;
-  ctx.fillRect(0, 0, 2000, 2000);
+
+  const s = 200;
+  const position = {
+    x: mapMeta.width / 2,
+    y: mapMeta.height / 2,
+  };
+  ctx.fillRect(position.x - s / 2, position.y - s / 2, s, s);
 
   ctx.restore();
 }
