@@ -1,5 +1,6 @@
 import { Colors } from '@blueprintjs/colors';
 import OpenSeadragon from 'openseadragon';
+import { Pane } from 'tweakpane';
 
 const clamp = (value: number, min: number, max: number) => {
   return Math.max(min, Math.min(value, max));
@@ -155,6 +156,13 @@ function render() {
   drawRobot();
 }
 
+const robot = {
+  shadowColor: Colors.BLACK,
+  shadowBlur: 14,
+  shadowOffsetX: 6,
+  shadowOffsetY: 6,
+};
+
 function drawRobot() {
   ctx.save();
 
@@ -169,6 +177,10 @@ function drawRobot() {
     transform.y * sizes.pixelRatio,
   );
   ctx.fillStyle = Colors.BLUE1;
+  ctx.shadowColor = robot.shadowColor;
+  ctx.shadowBlur = robot.shadowBlur * scale;
+  ctx.shadowOffsetX = robot.shadowOffsetX * scale;
+  ctx.shadowOffsetY = robot.shadowOffsetY * scale;
 
   const s = 200;
   const position = {
@@ -179,3 +191,16 @@ function drawRobot() {
 
   ctx.restore();
 }
+
+/**
+ * Debug GUI
+ */
+
+const pane = new Pane({ title: '🚧🚧🚧🚧🚧🚧 Debug 🚧🚧🚧🚧🚧🚧' });
+pane.element.parentElement!.style.width = '280px';
+
+const robotGui = pane.addFolder({ title: '🤖 Robot' });
+robotGui.addBinding(robot, 'shadowColor', { color: { type: 'int' } }).on('change', render);
+robotGui.addBinding(robot, 'shadowBlur', { step: 1, min: 0, max: 100 }).on('change', render);
+robotGui.addBinding(robot, 'shadowOffsetX', { step: 1, min: 0, max: 100 }).on('change', render);
+robotGui.addBinding(robot, 'shadowOffsetY', { step: 1, min: 0, max: 100 }).on('change', render);
