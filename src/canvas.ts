@@ -6,6 +6,10 @@ const clamp = (value: number, min: number, max: number) => {
   return Math.max(min, Math.min(value, max));
 };
 
+const ROBOT_HEADING_PATH =
+  'M21.9096 12.9548L4.58551 21.0865C4.48679 21.1232 4.37961 21.1308 4.27671 21.1083C4.17382 21.0859 4.07954 21.0343 4.00507 20.9599C3.9306 20.8854 3.87907 20.7911 3.85662 20.6882C3.83417 20.5853 3.84173 20.4782 3.8784 20.3794L6.35328 12.9548L3.8784 5.53019C3.84173 5.43147 3.83417 5.32429 3.85662 5.2214C3.87907 5.1185 3.9306 5.02422 4.00507 4.94975C4.07954 4.87528 4.17382 4.82376 4.27671 4.8013C4.37961 4.77885 4.48679 4.78641 4.58551 4.82308L21.9096 12.9548Z';
+const headingPath = new Path2D(ROBOT_HEADING_PATH);
+
 const sizes = {
   width: window.innerWidth,
   height: window.innerHeight,
@@ -29,6 +33,12 @@ const transform = {
   scale: 1,
 };
 
+// Local position
+const position = {
+  x: mapMeta.width / 2,
+  y: mapMeta.height / 2,
+};
+
 const viewer = OpenSeadragon({
   id: 'viewer',
   element: container,
@@ -41,6 +51,7 @@ const viewer = OpenSeadragon({
   imageSmoothingEnabled: false,
   preserveImageSizeOnResize: true,
   autoResize: true,
+  constrainDuringPan: false,
 });
 viewer.canvas.style.outline = 'none';
 
@@ -89,7 +100,7 @@ viewer.canvas.addEventListener(
     );
 
     viewer.viewport.zoomTo(next, point, true);
-    viewer.viewport.applyConstraints(true);
+    // viewer.viewport.applyConstraints(true); Don't bound to the image
   },
   { passive: false },
 );
@@ -154,20 +165,21 @@ function render() {
   clean();
 
   // Render scene
-  drawRobot();
+  drawRobot(position.x, position.y, robot.yaw);
 }
 
 const robot = {
-  shadowColor: Colors.BLACK,
+  shadowColor: Colors.GRAY3,
   shadowBlur: 14,
   shadowOffsetX: 6,
   shadowOffsetY: 6,
+  yaw: 0,
 };
 
-function drawRobot() {
-  ctx.save();
-
+function drawRobot(x: number, y: number, theta: number = 0) {
   const scale = sizes.pixelRatio * transform.scale;
+
+  ctx.save();
 
   ctx.setTransform(
     scale,
@@ -177,18 +189,46 @@ function drawRobot() {
     transform.x * sizes.pixelRatio,
     transform.y * sizes.pixelRatio,
   );
-  ctx.fillStyle = Colors.BLUE1;
-  ctx.shadowColor = robot.shadowColor;
-  ctx.shadowBlur = robot.shadowBlur * scale;
-  ctx.shadowOffsetX = robot.shadowOffsetX * scale;
-  ctx.shadowOffsetY = robot.shadowOffsetY * scale;
 
-  const s = 200;
-  const position = {
-    x: mapMeta.width / 2,
-    y: mapMeta.height / 2,
-  };
-  ctx.fillRect(position.x - s / 2, position.y - s / 2, s, s);
+  // Translate to map position
+  ctx.translate(x, y);
+
+  // SafetyDistance
+  ctx.save();
+
+  ctx.lineWidth = 2;
+  ctx.setLineDash([16, 4]);
+  ctx.fillStyle = 'oklch(96.8% 0.007 247.896 / 50%)';
+  ctx.strokeStyle = 'oklch(96.8% 0.007 247.896)';
+  // ctx.shadowColor = robot.shadowColor;
+  // ctx.shadowBlur = robot.shadowBlur * scale;
+  // ctx.shadowOffsetX = robot.shadowOffsetX * scale;
+  // ctx.shadowOffsetY = robot.shadowOffsetY * scale;
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 200, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillRect(0, 0, 200, 200);
+
+  ctx.restore();
+
+  // Robot size
+  ctx.save();
+
+  ctx.restore();
+
+  // Robot heading
+  ctx.save();
+  const s = 24;
+
+  ctx.rotate(theta);
+  ctx.translate(-s / 2, -s / 2);
+  ctx.fillStyle = 'oklch(55.4% 0.046 257.417)';
+  ctx.strokeStyle = Colors.BLACK;
+  ctx.lineWidth = 2;
+  ctx.fill(headingPath);
+  ctx.restore();
 
   ctx.restore();
 }
@@ -197,7 +237,7 @@ function drawRobot() {
  * Debug GUI
  */
 
-const pane = new Pane({ title: '🚧🚧🚧🚧🚧🚧 Debug 🚧🚧🚧🚧🚧🚧' });
+const pane = new Pane({ title: 'Debug' });
 pane.element.parentElement!.style.width = '280px';
 
 const robotGui = pane.addFolder({ title: '🤖 Robot' });
@@ -205,3 +245,4 @@ robotGui.addBinding(robot, 'shadowColor', { color: { type: 'int' } }).on('change
 robotGui.addBinding(robot, 'shadowBlur', { step: 1, min: 0, max: 100 }).on('change', render);
 robotGui.addBinding(robot, 'shadowOffsetX', { step: 1, min: 0, max: 100 }).on('change', render);
 robotGui.addBinding(robot, 'shadowOffsetY', { step: 1, min: 0, max: 100 }).on('change', render);
+robotGui.addBinding(robot, 'yaw', { step: 0.01, min: -Math.PI, max: Math.PI }).on('change', render);
