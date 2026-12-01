@@ -171,9 +171,9 @@ function render() {
 
 const robot = {
   shadowColor: Colors.GRAY3,
-  shadowBlur: 14,
-  shadowOffsetX: 6,
-  shadowOffsetY: 6,
+  shadowBlur: 4,
+  shadowOffsetX: 4,
+  shadowOffsetY: 10,
   yaw: 0,
 };
 
@@ -198,19 +198,14 @@ function drawRobot(x: number, y: number, theta: number = 0) {
   ctx.save();
 
   ctx.lineWidth = 2;
-  ctx.setLineDash([16, 4]);
-  ctx.fillStyle = 'oklch(96.8% 0.007 247.896 / 50%)';
-  ctx.strokeStyle = 'oklch(96.8% 0.007 247.896)';
-  // ctx.shadowColor = robot.shadowColor;
-  // ctx.shadowBlur = robot.shadowBlur * scale;
-  // ctx.shadowOffsetX = robot.shadowOffsetX * scale;
-  // ctx.shadowOffsetY = robot.shadowOffsetY * scale;
+  ctx.setLineDash([12, 4]);
+  ctx.fillStyle = 'oklch(96.8% 0.007 247.896)';
+  ctx.strokeStyle = 'oklch(37.2% 0.044 257.287)';
 
   ctx.beginPath();
-  ctx.arc(0, 0, 200, 0, Math.PI * 2);
+  ctx.arc(0, 0, 50, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-  ctx.fillRect(0, 0, 200, 200);
 
   ctx.restore();
 
@@ -221,6 +216,11 @@ function drawRobot(x: number, y: number, theta: number = 0) {
 
   ctx.fillStyle = 'oklch(86.9% 0.022 252.894)';
   ctx.strokeStyle = 'oklch(37.2% 0.044 257.287)';
+  ctx.shadowColor = robot.shadowColor;
+  ctx.shadowBlur = robot.shadowBlur * scale;
+  ctx.shadowOffsetX = robot.shadowOffsetX * scale;
+  ctx.shadowOffsetY = robot.shadowOffsetY * scale;
+
   ctx.beginPath();
   ctx.arc(0, 0, radius, 0, Math.PI * 2);
   ctx.fill();
