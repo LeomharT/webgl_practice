@@ -219,17 +219,18 @@ function drawRobot(x: number, y: number, theta: number = 0) {
 
   ctx.fillStyle = Colors.GREEN1;
   ctx.beginPath();
-  ctx.arc(0, 0, 32, 0, Math.PI * 2);
+  ctx.arc(0, 0, 12, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();
 
   // Robot heading
   ctx.save();
-  const s = 24;
+  const dx = 22;
+  const dy = 26;
 
   ctx.rotate(theta);
-  ctx.translate(-s / 2, -s / 2);
+  ctx.translate(-dx / 2, -dy / 2);
   ctx.fillStyle = 'oklch(55.4% 0.046 257.417)';
   ctx.strokeStyle = Colors.BLACK;
   ctx.lineWidth = 2;
