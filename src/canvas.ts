@@ -217,10 +217,14 @@ function drawRobot(x: number, y: number, theta: number = 0) {
   // Robot size
   ctx.save();
 
-  ctx.fillStyle = Colors.GREEN1;
+  const radius = 18;
+
+  ctx.fillStyle = 'oklch(86.9% 0.022 252.894)';
+  ctx.strokeStyle = 'oklch(37.2% 0.044 257.287)';
   ctx.beginPath();
-  ctx.arc(0, 0, 12, 0, Math.PI * 2);
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
 
   ctx.restore();
 
