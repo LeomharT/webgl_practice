@@ -4,8 +4,6 @@ import OpenSeadragon from 'openseadragon';
 import { Pane } from 'tweakpane';
 import pathData from '../public/jiaoyegongyuan091101.path.json' with { type: 'json' };
 
-console.log(pathData);
-
 const clamp = (value: number, min: number, max: number) => {
   return Math.max(min, Math.min(value, max));
 };
