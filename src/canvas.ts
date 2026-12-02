@@ -171,7 +171,7 @@ function render() {
 
 const robot = {
   shadowColor: Colors.GRAY3,
-  shadowBlur: 4,
+  shadowBlur: 12,
   shadowOffsetX: 4,
   shadowOffsetY: 10,
   yaw: 0,
@@ -216,6 +216,7 @@ function drawRobot(x: number, y: number, theta: number = 0) {
 
   ctx.fillStyle = 'oklch(86.9% 0.022 252.894)';
   ctx.strokeStyle = 'oklch(37.2% 0.044 257.287)';
+  ctx.lineWidth = 2;
   ctx.shadowColor = robot.shadowColor;
   ctx.shadowBlur = robot.shadowBlur * scale;
   ctx.shadowOffsetX = robot.shadowOffsetX * scale;
