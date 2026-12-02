@@ -23,6 +23,7 @@ const mapMeta = {
   height: 6498,
   origin: [-260.50182054114464, -321.37260119889703, 0],
   resolution: 0.0500000007,
+  trajectory: true,
 };
 
 const container = document.querySelector('#root') as HTMLDivElement;
@@ -173,10 +174,10 @@ function render() {
   // Clean last frame
   clean();
 
-  // Render scene
-  drawRobot(robot.x, robot.y, robot.yaw);
   // Render path
   drawPath();
+  // Render scene
+  drawRobot(robot.x, robot.y, robot.yaw);
 
   fpsGraph.end();
 }
@@ -203,7 +204,7 @@ function drawRobot(x: number, y: number, theta: number = 0) {
 
   ctx.lineWidth = 1;
   ctx.setLineDash([8, 4]);
-  ctx.fillStyle = 'oklch(96.8% 0.007 247.896)';
+  ctx.fillStyle = 'oklch(96.8% 0.007 247.896 / 80%)';
   ctx.strokeStyle = 'oklch(37.2% 0.044 257.287)';
 
   ctx.beginPath();
