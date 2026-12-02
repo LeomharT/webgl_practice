@@ -1,6 +1,10 @@
 import { Colors } from '@blueprintjs/colors';
+import * as EssentialsPlugin from '@tweakpane/plugin-essentials';
 import OpenSeadragon from 'openseadragon';
 import { Pane } from 'tweakpane';
+import pathData from '../public/jiaoyegongyuan091101.path.json' with { type: 'json' };
+
+console.log(pathData);
 
 const clamp = (value: number, min: number, max: number) => {
   return Math.max(min, Math.min(value, max));
@@ -33,12 +37,6 @@ const transform = {
   scale: 1,
 };
 
-// Local position
-const position = {
-  x: mapMeta.width / 2,
-  y: mapMeta.height / 2,
-};
-
 const viewer = OpenSeadragon({
   id: 'viewer',
   element: container,
@@ -58,7 +56,7 @@ viewer.canvas.style.outline = 'none';
 
 viewer.addHandler('open', () => {
   console.log('DZI loaded');
-  viewer.viewport.zoomTo(5);
+  viewer.viewport.applyConstraints(true);
   transform.scale = viewer.viewport.getZoom(true);
 });
 
@@ -133,7 +131,6 @@ viewer.canvas.addEventListener('pointermove', (e) => {
 });
 
 // Canvas
-
 const canvas = document.createElement('canvas');
 canvas.style.position = 'absolute';
 canvas.style.inset = '0';
@@ -141,6 +138,17 @@ canvas.style.pointerEvents = 'none';
 container.append(canvas);
 
 const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+
+// Robot core params
+const robot = {
+  shadowColor: Colors.GRAY3,
+  shadowBlur: 26,
+  shadowOffsetX: 0,
+  shadowOffsetY: 18,
+  x: 5130,
+  y: 5015,
+  yaw: 0,
+};
 
 function resizeCanvas() {
   canvas.width = sizes.width * sizes.pixelRatio;
@@ -162,20 +170,18 @@ function clean() {
 }
 
 function render() {
+  fpsGraph.begin();
+
   // Clean last frame
   clean();
 
   // Render scene
-  drawRobot(position.x, position.y, robot.yaw);
-}
+  drawRobot(robot.x, robot.y, robot.yaw);
+  // Render path
+  drawPath();
 
-const robot = {
-  shadowColor: Colors.GRAY3,
-  shadowBlur: 18,
-  shadowOffsetX: 0,
-  shadowOffsetY: 18,
-  yaw: 0,
-};
+  fpsGraph.end();
+}
 
 function drawRobot(x: number, y: number, theta: number = 0) {
   const scale = sizes.pixelRatio * transform.scale;
@@ -197,8 +203,8 @@ function drawRobot(x: number, y: number, theta: number = 0) {
   // SafetyDistance
   ctx.save();
 
-  ctx.lineWidth = 2;
-  ctx.setLineDash([12, 4]);
+  ctx.lineWidth = 1;
+  ctx.setLineDash([8, 4]);
   ctx.fillStyle = 'oklch(96.8% 0.007 247.896)';
   ctx.strokeStyle = 'oklch(37.2% 0.044 257.287)';
 
@@ -248,16 +254,88 @@ function drawRobot(x: number, y: number, theta: number = 0) {
   ctx.restore();
 }
 
+function worldToPixel(x: number, y: number) {
+  const { origin, resolution, height } = mapMeta;
+
+  return {
+    x: (x - origin[0]) / resolution,
+    y: height - (y - origin[1]) / resolution,
+  };
+}
+
+function pixelToWorld(x: number, y: number) {
+  const { origin, resolution, height } = mapMeta;
+
+  return {
+    x: x * resolution + origin[0],
+    y: (height - y) * resolution + origin[1],
+  };
+}
+
+const trajectoryPath = new Path2D();
+
+pathData.path.forEach(([x, y], index) => {
+  const point = worldToPixel(x, y);
+
+  if (index === 0) {
+    trajectoryPath.moveTo(point.x, point.y);
+  } else {
+    trajectoryPath.lineTo(point.x, point.y);
+  }
+});
+
+function drawPath() {
+  const pathArr = pathData.path;
+  if (!pathArr.length) return;
+
+  const scale = transform.scale * sizes.pixelRatio;
+
+  ctx.save();
+
+  ctx.setTransform(
+    scale,
+    0,
+    0,
+    scale,
+    transform.x * sizes.pixelRatio,
+    transform.y * sizes.pixelRatio,
+  );
+
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  ctx.strokeStyle = 'oklch(26.2% 0.051 172.552 / 20%)';
+  ctx.lineWidth = 9;
+  ctx.stroke(trajectoryPath);
+
+  ctx.strokeStyle = 'oklch(69.6% 0.17 162.48)';
+  ctx.lineWidth = 3;
+  ctx.stroke(trajectoryPath);
+
+  ctx.restore();
+}
+
 /**
  * Debug GUI
  */
 
 const pane = new Pane({ title: 'Debug' });
 pane.element.parentElement!.style.width = '280px';
+// Register plugin to the pane
+pane.registerPlugin(EssentialsPlugin);
+
+// Add a FPS graph
+const fpsGraph: any = pane.addBlade({
+  view: 'fpsgraph',
+  label: undefined,
+  rows: 3,
+});
 
 const robotGui = pane.addFolder({ title: '🤖 Robot' });
 robotGui.addBinding(robot, 'shadowColor', { color: { type: 'int' } }).on('change', render);
 robotGui.addBinding(robot, 'shadowBlur', { step: 1, min: 0, max: 100 }).on('change', render);
 robotGui.addBinding(robot, 'shadowOffsetX', { step: 1, min: 0, max: 100 }).on('change', render);
 robotGui.addBinding(robot, 'shadowOffsetY', { step: 1, min: 0, max: 100 }).on('change', render);
+robotGui.addBinding(robot, 'x', { step: 1, min: 0, max: mapMeta.width }).on('change', render);
+robotGui.addBinding(robot, 'y', { step: 1, min: 0, max: mapMeta.height }).on('change', render);
 robotGui.addBinding(robot, 'yaw', { step: 0.01, min: -Math.PI, max: Math.PI }).on('change', render);
