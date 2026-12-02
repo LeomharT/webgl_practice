@@ -171,9 +171,9 @@ function render() {
 
 const robot = {
   shadowColor: Colors.GRAY3,
-  shadowBlur: 12,
-  shadowOffsetX: 4,
-  shadowOffsetY: 10,
+  shadowBlur: 18,
+  shadowOffsetX: 0,
+  shadowOffsetY: 18,
   yaw: 0,
 };
 
