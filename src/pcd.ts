@@ -1,4 +1,5 @@
 import { Colors } from '@blueprintjs/colors';
+import * as EssentialsPlugin from '@tweakpane/plugin-essentials';
 import CameraControls from 'camera-controls';
 import { PointCloudOctree, PointColorType, PointShape, PointSizeType, Potree } from 'potree-core';
 import { Box3Helper, Sphere, Vector3, WebGLRenderer } from 'three';
@@ -70,26 +71,50 @@ potree.loadPointCloud('/output/metadata.json', '').then((data) => {
 
   scene.add(data);
   pointClouds.push(data);
+
+  // GUI
+  const pointGui = pane.addFolder({ title: 'Point Cloude' });
+  pointGui.addBinding(material, 'size', {
+    step: 0.01,
+    max: 3,
+    min: 0.01,
+  });
+  pointGui.addBinding(material, 'color', { color: { type: 'float' } });
 });
 
 const axesHelp = new AxesHelper();
 scene.add(axesHelp);
 
 const pane = new Pane({ title: 'DEBUG' });
+// Set wider
 pane.element.parentElement!.style.width = '280px';
+// Register plugin to the pane
+pane.registerPlugin(EssentialsPlugin);
+
+// Add a FPS graph
+const fpsGraph: any = pane.addBlade({
+  view: 'fpsgraph',
+  label: undefined,
+  rows: 3,
+});
 
 function render() {
+  fpsGraph.begin();
+
   // UPDATE
   timer.update();
 
-  potree.updatePointClouds(pointClouds, camera, renderer);
   controls.update(timer.getDelta());
+
+  potree.updatePointClouds(pointClouds, camera, renderer);
 
   // RENDER
   renderer.render(scene, camera);
 
   // Animation
   requestAnimationFrame(render);
+
+  fpsGraph.end();
 }
 render();
 
