@@ -126,7 +126,7 @@ function yaw(angle: number) {
 
   target.copy(position).add(forward);
 
-  controls.setTarget(target.x, target.y, target.z, true);
+  controls.setTarget(target.x, target.y, target.z, false);
 }
 
 const speed = 5;
