@@ -66,7 +66,7 @@ potree.loadPointCloud('/output/metadata.json', '').then((data) => {
   };
 
   material.pointColorType = PointColorType.COLOR;
-  material.color.set(Colors.BLUE3);
+  material.color.set(Colors.WHITE);
 
   material.pointSizeType = PointSizeType.ADAPTIVE;
   material.shape = PointShape.SQUARE;
