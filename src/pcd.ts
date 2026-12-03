@@ -2,7 +2,7 @@ import { Colors } from '@blueprintjs/colors';
 import * as EssentialsPlugin from '@tweakpane/plugin-essentials';
 import CameraControls from 'camera-controls';
 import { PointCloudOctree, PointColorType, PointShape, PointSizeType, Potree } from 'potree-core';
-import { Box3Helper, Sphere, Vector3, WebGLRenderer } from 'three';
+import { Box3Helper, MathUtils, Sphere, Vector3, WebGLRenderer } from 'three';
 import { AxesHelper, Color, PerspectiveCamera, Scene, Timer } from 'three/webgpu';
 import { Pane } from 'tweakpane';
 import './style.css';
@@ -111,6 +111,26 @@ const fpsGraph: any = pane.addBlade({
   rows: 3,
 });
 
+const position = new Vector3();
+const target = new Vector3();
+const forward = new Vector3();
+const up = new Vector3(0, 0, 1);
+
+let yawVelocity = 0;
+const rotateSpeed = 1.5;
+const damping = 10;
+
+function yaw(angle: number) {
+  controls.getPosition(position);
+  controls.getTarget(target);
+
+  forward.subVectors(target, position).applyAxisAngle(up, angle);
+
+  target.copy(position).add(forward);
+
+  controls.setTarget(target.x, target.y, target.z, false);
+}
+
 const speed = 5;
 
 function render() {
@@ -140,12 +160,11 @@ function render() {
   }
 
   // Rotate azimuth
-  if (keys.KeyQ) {
-    controls.rotateAzimuthTo(controls.azimuthAngle + speed * 0.6 * dt, true);
-  }
-  if (keys.KeyE) {
-    controls.rotateAzimuthTo(controls.azimuthAngle + -speed * 0.6 * dt, true);
-  }
+  const direction = Number(keys.KeyQ) - Number(keys.KeyE);
+  const targetVelocity = direction * rotateSpeed;
+
+  yawVelocity = MathUtils.lerp(yawVelocity, targetVelocity, 1 - Math.exp(-damping * dt));
+  if (Math.abs(yawVelocity) > 0.0001) yaw(yawVelocity * dt);
 
   // RENDER
   renderer.render(scene, camera);
