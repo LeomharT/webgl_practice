@@ -29,5 +29,7 @@ mv_spartan.glb
 jiaoyegongyuan091101*
 *.gltf
 *.pcd
+*.las
 
 public/map_files
+public/output

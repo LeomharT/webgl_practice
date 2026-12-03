@@ -1,24 +1,12 @@
 import { Colors } from '@blueprintjs/colors';
 import CameraControls from 'camera-controls';
-import { PCDLoader } from 'three/examples/jsm/Addons.js';
-import { Inspector } from 'three/examples/jsm/inspector/Inspector.js';
-import { float, Fn, instancedBufferAttribute, vec3 } from 'three/tsl';
-import {
-  Color,
-  InstancedBufferAttribute,
-  Node,
-  PerspectiveCamera,
-  Scene,
-  Sprite,
-  SpriteNodeMaterial,
-  Timer,
-  WebGPURenderer,
-} from 'three/webgpu';
+import { PointCloudOctree, PointColorType, PointShape, PointSizeType, Potree } from 'potree-core';
+import { Box3Helper, Sphere, Vector3, WebGLRenderer } from 'three';
+import { AxesHelper, Color, PerspectiveCamera, Scene, Timer } from 'three/webgpu';
+import { Pane } from 'tweakpane';
 import './style.css';
 
 CameraControls.install({ THREE: await import('three') });
-
-const pcdLoader = new PCDLoader();
 
 const sizes = {
   width: window.innerWidth,
@@ -28,23 +16,20 @@ const sizes = {
 
 const el = document.querySelector('#root');
 
-const renderer = new WebGPURenderer({
+const renderer = new WebGLRenderer({
   alpha: true,
   antialias: true,
 });
 renderer.setSize(sizes.width, sizes.height);
 renderer.setPixelRatio(sizes.pixelRatio);
-renderer.setAnimationLoop(render);
 el?.append(renderer.domElement);
-
-const inspector = new Inspector();
-renderer.inspector = inspector;
 
 const scene = new Scene();
 scene.background = new Color(Colors.BLACK);
 
 const camera = new PerspectiveCamera(70, sizes.width / sizes.height, 0.1, 10000);
-camera.position.set(0, 3, 3);
+camera.position.set(3, 3, 3);
+camera.up = new Vector3(0, 0, 1);
 camera.lookAt(scene.position);
 
 const controls = new CameraControls(camera, renderer.domElement);
@@ -54,44 +39,59 @@ controls.dollyToCursor = true;
 
 const timer = new Timer();
 
-pcdLoader.load('/park081302.pcd', (data) => {
-  data.geometry.rotateX(-Math.PI / 2);
+const pointClouds: PointCloudOctree[] = [];
 
-  const posArr = data.geometry.getAttribute('position').array;
-  const posAttr = new InstancedBufferAttribute(posArr, 3);
-  const count = posAttr.count;
+const potree = new Potree();
 
-  data.geometry.computeBoundingBox();
-  const box = data.geometry.boundingBox;
-  if (box) controls.fitToBox(box, true);
+potree.loadPointCloud('/output/metadata.json', '').then((data) => {
+  const material = data.material;
 
-  const material = new SpriteNodeMaterial({
-    sizeAttenuation: true,
-  });
-  material.colorNode = vec3(1.0, 1.0, 0.0);
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      'vColor = rgba;',
+      'vColor = vec4(uColor, 1.0);',
+    );
+  };
 
-  material.positionNode = Fn(() => {
-    const position = instancedBufferAttribute(posAttr) as Node<'vec3'>;
-    return position;
-  })();
-  material.scaleNode = float(0.125);
+  material.pointColorType = PointColorType.COLOR;
+  material.color.set(Colors.BLUE3);
 
-  const sprite = new Sprite(material);
-  sprite.count = count;
-  sprite.frustumCulled = false;
+  material.pointSizeType = PointSizeType.ADAPTIVE;
+  material.shape = PointShape.SQUARE;
+  material.size = 0.2;
 
-  scene.add(sprite);
+  const boxWorld = data.getBoundingBoxWorld();
+  const sphere = boxWorld.getBoundingSphere(new Sphere());
+
+  controls.rotateTo(Math.PI / 4, Math.PI / 3, false);
+  controls.fitToSphere(sphere, true);
+
+  scene.add(new Box3Helper(boxWorld, 0xffff00));
+
+  scene.add(data);
+  pointClouds.push(data);
 });
 
-// Time
+const axesHelp = new AxesHelper();
+scene.add(axesHelp);
+
+const pane = new Pane({ title: 'DEBUG' });
+pane.element.parentElement!.style.width = '280px';
 
 function render() {
   // UPDATE
   timer.update();
+
+  potree.updatePointClouds(pointClouds, camera, renderer);
   controls.update(timer.getDelta());
+
   // RENDER
   renderer.render(scene, camera);
+
+  // Animation
+  requestAnimationFrame(render);
 }
+render();
 
 window.addEventListener('resize', () => {
   sizes.width = window.innerWidth;
