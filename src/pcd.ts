@@ -20,6 +20,8 @@ const keys = {
   KeyA: false,
   KeyS: false,
   KeyD: false,
+  KeyQ: false,
+  KeyE: false,
   ArrowUp: false,
   ArrowDown: false,
   ArrowLeft: false,
@@ -135,6 +137,14 @@ function render() {
   }
   if (keys.KeyD || keys.ArrowRight) {
     controls.truck(speed * dt, 0, true);
+  }
+
+  // Rotate azimuth
+  if (keys.KeyQ) {
+    controls.rotateAzimuthTo(controls.azimuthAngle + speed * 0.6 * dt, true);
+  }
+  if (keys.KeyE) {
+    controls.rotateAzimuthTo(controls.azimuthAngle + -speed * 0.6 * dt, true);
   }
 
   // RENDER
