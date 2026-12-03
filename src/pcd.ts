@@ -15,6 +15,17 @@ const sizes = {
   pixelRatio: Math.max(2, window.devicePixelRatio),
 };
 
+const keys = {
+  KeyW: false,
+  KeyA: false,
+  KeyS: false,
+  KeyD: false,
+  ArrowUp: false,
+  ArrowDown: false,
+  ArrowLeft: false,
+  ArrowRight: false,
+};
+
 const el = document.querySelector('#root');
 
 const renderer = new WebGLRenderer({
@@ -98,15 +109,33 @@ const fpsGraph: any = pane.addBlade({
   rows: 3,
 });
 
+const speed = 5;
+
 function render() {
   fpsGraph.begin();
 
   // UPDATE
   timer.update();
+  const dt = timer.getDelta();
 
-  controls.update(timer.getDelta());
-
+  controls.update(dt);
   potree.updatePointClouds(pointClouds, camera, renderer);
+
+  // Forward / Backward
+  if (keys.KeyW || keys.ArrowUp) {
+    controls.forward(speed * dt, true);
+  }
+  if (keys.KeyS || keys.ArrowDown) {
+    controls.forward(-speed * dt, true);
+  }
+
+  // Left / Right (Strafe / Truck)
+  if (keys.KeyA || keys.ArrowLeft) {
+    controls.truck(-speed * dt, 0, true);
+  }
+  if (keys.KeyD || keys.ArrowRight) {
+    controls.truck(speed * dt, 0, true);
+  }
 
   // RENDER
   renderer.render(scene, camera);
@@ -126,4 +155,11 @@ window.addEventListener('resize', () => {
 
   camera.aspect = sizes.width / sizes.height;
   camera.updateProjectionMatrix();
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.code in keys) keys[e.code as keyof typeof keys] = true;
+});
+window.addEventListener('keyup', (e) => {
+  if (e.code in keys) keys[e.code as keyof typeof keys] = false;
 });
