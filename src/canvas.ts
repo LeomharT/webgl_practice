@@ -2,7 +2,7 @@ import { Colors } from '@blueprintjs/colors';
 import * as EssentialsPlugin from '@tweakpane/plugin-essentials';
 import OpenSeadragon from 'openseadragon';
 import { Pane } from 'tweakpane';
-import pathData from '../public/jiaoyegongyuan091101.path.json' with { type: 'json' };
+import pathData from './jiaoyegongyuan091101.path.json' with { type: 'json' };
 
 const clamp = (value: number, min: number, max: number) => {
   return Math.max(min, Math.min(value, max));
@@ -29,6 +29,22 @@ const mapMeta = {
 const container = document.querySelector('#root') as HTMLDivElement;
 container.style.width = '100vw';
 container.style.height = '100vh';
+
+/**
+ * Debug GUI
+ */
+
+const pane = new Pane({ title: 'Debug' });
+pane.element.parentElement!.style.width = '280px';
+// Register plugin to the pane
+pane.registerPlugin(EssentialsPlugin);
+
+// Add a FPS graph
+const fpsGraph: any = pane.addBlade({
+  view: 'fpsgraph',
+  label: undefined,
+  rows: 3,
+});
 
 const transform = {
   x: 0,
@@ -313,22 +329,6 @@ function drawPath() {
 
   ctx.restore();
 }
-
-/**
- * Debug GUI
- */
-
-const pane = new Pane({ title: 'Debug' });
-pane.element.parentElement!.style.width = '280px';
-// Register plugin to the pane
-pane.registerPlugin(EssentialsPlugin);
-
-// Add a FPS graph
-const fpsGraph: any = pane.addBlade({
-  view: 'fpsgraph',
-  label: undefined,
-  rows: 3,
-});
 
 const robotGui = pane.addFolder({ title: '🤖 Robot' });
 robotGui.addBinding(robot, 'shadowColor', { color: { type: 'int' } }).on('change', render);
