@@ -11,7 +11,7 @@
   "devDependencies": {
     "@tweakpane/core": "^2.0.5",
     "@types/three": "^0.187.0",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "prettier-plugin-glsl": "^0.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
@@ -24,7 +24,7 @@
     "@tweakpane/plugin-essentials": "^0.2.1",
     "camera-controls": "^3.1.2",
     "gsap": "^3.15.1",
-    "konva": "^10.12.0",
+    "konva": "^10.13.0",
     "openseadragon": "^6.1.1",
     "postprocessing": "^6.39.6",
     "potree-core": "^2.0.17",
