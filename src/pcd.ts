@@ -81,6 +81,7 @@ potree.loadPointCloud('/output/metadata.json', '').then((data) => {
   controls.fitToSphere(sphere, true);
 
   scene.add(new Box3Helper(boxWorld, 0xffff00));
+  axesHelp.scale.setScalar(300);
 
   scene.add(data);
   pointClouds.push(data);
