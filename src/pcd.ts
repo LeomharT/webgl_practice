@@ -2,7 +2,7 @@ import { Colors } from '@blueprintjs/colors';
 import * as EssentialsPlugin from '@tweakpane/plugin-essentials';
 import CameraControls from 'camera-controls';
 import { PointCloudOctree, PointColorType, PointShape, PointSizeType, Potree } from 'potree-core';
-import { Box3Helper, Sphere, Vector3, WebGLRenderer } from 'three';
+import { Sphere, Vector3, WebGLRenderer } from 'three';
 import { AxesHelper, Color, PerspectiveCamera, Scene, Timer } from 'three/webgpu';
 import { Pane } from 'tweakpane';
 import './style.css';
@@ -60,6 +60,8 @@ const potree = new Potree();
 potree.loadPointCloud('/output/metadata.json', '').then((data) => {
   const material = data.material;
 
+  data.showBoundingBox = true;
+
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace(
       'vColor = rgba;',
@@ -80,7 +82,6 @@ potree.loadPointCloud('/output/metadata.json', '').then((data) => {
   controls.rotateTo(Math.PI / 4, Math.PI / 3, false);
   controls.fitToSphere(sphere, true);
 
-  scene.add(new Box3Helper(boxWorld, 0xffff00));
   axesHelp.scale.setScalar(300);
 
   scene.add(data);
@@ -94,6 +95,7 @@ potree.loadPointCloud('/output/metadata.json', '').then((data) => {
     min: 0.01,
   });
   pointGui.addBinding(material, 'color', { color: { type: 'float' } });
+  pointGui.addBinding(data, 'showBoundingBox');
 });
 
 const axesHelp = new AxesHelper();
