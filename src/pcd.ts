@@ -60,17 +60,29 @@ const potree = new Potree();
 potree.loadPointCloud('/output/metadata.json', '').then((data) => {
   const material = data.material;
 
-  data.showBoundingBox = true;
+  data.showBoundingBox = false;
+  data.castShadow = true;
 
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace(
       'vColor = rgba;',
-      'vColor = vec4(uColor, 1.0);',
+      'vColor = vec4(getElevation(), 1.0);',
     );
   };
 
-  material.pointColorType = PointColorType.COLOR;
-  material.color.set(Colors.WHITE);
+  // Point Cloud colors
+  material.pointColorType = PointColorType.HEIGHT;
+  material.heightMin = -50.975;
+  material.heightMax = 76.875;
+
+  material.gradient = [
+    [0.0, new Color('#0000ff')],
+    [0.25, new Color('#00ffff')],
+    [0.5, new Color('#00ff00')],
+    [0.75, new Color('#ffff00')],
+    [1.0, new Color('#ff0000')],
+  ];
+  // material.color.set(Colors.WHITE);
 
   material.pointSizeType = PointSizeType.ADAPTIVE;
   material.shape = PointShape.SQUARE;
