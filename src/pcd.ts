@@ -108,6 +108,17 @@ potree.loadPointCloud('/output/metadata.json', '').then((data) => {
   });
   pointGui.addBinding(material, 'color', { color: { type: 'float' } });
   pointGui.addBinding(data, 'showBoundingBox');
+  pointGui.addBinding(material, 'heightMin', {
+    min: -60,
+    max: 80,
+    step: 0.1,
+  });
+
+  pointGui.addBinding(material, 'heightMax', {
+    min: -60,
+    max: 80,
+    step: 0.1,
+  });
 });
 
 const axesHelp = new AxesHelper();
