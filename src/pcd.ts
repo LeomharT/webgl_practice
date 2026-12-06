@@ -73,8 +73,8 @@ potree.loadPointCloud('/output/metadata.json', '').then((data) => {
 
   // Point Cloud colors
   material.pointColorType = PointColorType.HEIGHT;
-  material.heightMin = -50.97;
-  material.heightMax = 76.87;
+  material.heightMin = -21.024;
+  material.heightMax = 32.875;
 
   material.gradient = [
     [0.0, new Color('#0000ff')],
