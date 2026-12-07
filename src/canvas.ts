@@ -329,7 +329,7 @@ const pathStart = worldToPixel(
   pathData.path[pathData.path.length - 1][0],
   pathData.path[pathData.path.length - 1][1],
 );
-const startRadius = 4;
+const startRadius = 10;
 
 function drawPathStart() {
   ctx.save();
@@ -345,11 +345,11 @@ function drawPathStart() {
   );
 
   ctx.fillStyle = Colors.WHITE;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 3 / scale;
   ctx.strokeStyle = TRAJECTORY_PATH_COLOR;
 
   ctx.beginPath();
-  ctx.arc(pathStart.x, pathStart.y, startRadius, 0, Math.PI * 2);
+  ctx.arc(pathStart.x, pathStart.y, startRadius / scale, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
