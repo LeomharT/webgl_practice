@@ -96,6 +96,24 @@ viewer.addHandler('resize', () => {
   resizeCanvas();
 });
 
+viewer.addHandler('tile-invalidated', async (e) => {
+  const ctx = await e.getData('context2d');
+  const { width, height } = ctx.canvas;
+
+  const image = ctx.getImageData(0, 0, width, height);
+
+  for (let i = 0; i < image.data.length - 1; i += 4) {
+    const pixel = image.data[i];
+
+    if (pixel === 205) {
+      image.data[i + 3] = 0;
+    }
+  }
+
+  ctx.putImageData(image, 0, 0);
+  await e.setData(ctx, 'context2d');
+});
+
 viewer.canvas.addEventListener(
   'wheel',
   (e) => {
@@ -337,6 +355,7 @@ function drawPathAnchor() {
   ctx.save();
 
   const scale = transform.scale * sizes.pixelRatio;
+
   ctx.setTransform(
     scale,
     0,
