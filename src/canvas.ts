@@ -2,7 +2,7 @@ import { Colors } from '@blueprintjs/colors';
 import * as EssentialsPlugin from '@tweakpane/plugin-essentials';
 import OpenSeadragon from 'openseadragon';
 import { Pane } from 'tweakpane';
-import pathData from './jiaoyegongyuan091101.path.json' with { type: 'json' };
+import pathData from './assets/json/jiaoyegongyuan091101.path.json' with { type: 'json' };
 
 const clamp = (value: number, min: number, max: number) => {
   return Math.max(min, Math.min(value, max));
