@@ -30,6 +30,7 @@ jiaoyegongyuan091101*
 *.gltf
 *.pcd
 *.las
+*.pgm
 
 public/map_files
 public/output
