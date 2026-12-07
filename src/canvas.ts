@@ -191,7 +191,7 @@ function render() {
   // Render path
   drawPath();
   // Render start point
-  drawPathStart();
+  drawPathAnchor();
   // Render scene
   drawRobot(robot.x, robot.y, robot.yaw);
 
@@ -329,9 +329,11 @@ const pathStart = worldToPixel(
   pathData.path[pathData.path.length - 1][0],
   pathData.path[pathData.path.length - 1][1],
 );
-const startRadius = 10;
+const pathEnd = worldToPixel(pathData.path[0][0], pathData.path[0][1]);
+const anchorRadius = 10;
+const anchorWidth = 3;
 
-function drawPathStart() {
+function drawPathAnchor() {
   ctx.save();
 
   const scale = transform.scale * sizes.pixelRatio;
@@ -345,11 +347,17 @@ function drawPathStart() {
   );
 
   ctx.fillStyle = Colors.WHITE;
-  ctx.lineWidth = 3 / scale;
-  ctx.strokeStyle = TRAJECTORY_PATH_COLOR;
+  ctx.lineWidth = anchorWidth / scale;
 
+  ctx.strokeStyle = TRAJECTORY_PATH_COLOR;
   ctx.beginPath();
-  ctx.arc(pathStart.x, pathStart.y, startRadius / scale, 0, Math.PI * 2);
+  ctx.arc(pathStart.x, pathStart.y, anchorRadius / scale, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = 'oklch(70.5% 0.213 47.604)';
+  ctx.beginPath();
+  ctx.arc(pathEnd.x, pathEnd.y, anchorRadius / scale, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
