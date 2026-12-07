@@ -3,7 +3,6 @@ import * as EssentialsPlugin from '@tweakpane/plugin-essentials';
 import OpenSeadragon from 'openseadragon';
 import { Pane } from 'tweakpane';
 import pathData from './assets/json/jiaoyegongyuan091101.path.json' with { type: 'json' };
-
 const clamp = (value: number, min: number, max: number) => {
   return Math.max(min, Math.min(value, max));
 };
@@ -189,9 +188,10 @@ function render() {
 
   // Clean last frame
   clean();
-
   // Render path
   drawPath();
+  // Render start point
+  drawPathStart();
   // Render scene
   drawRobot(robot.x, robot.y, robot.yaw);
 
@@ -269,6 +269,10 @@ function drawRobot(x: number, y: number, theta: number = 0) {
   ctx.restore();
 }
 
+const trajectoryPath = new Path2D();
+const TRAJECTORY_PATH_COLOR = 'oklch(69.6% 0.17 162.48)';
+const TRAJECTORY_PATH_OUTLINE_COLOR = 'oklch(26.2% 0.051 172.552 / 20%)';
+
 function worldToPixel(x: number, y: number) {
   const { origin, resolution, height } = mapMeta;
 
@@ -278,24 +282,13 @@ function worldToPixel(x: number, y: number) {
   };
 }
 
-function pixelToWorld(x: number, y: number) {
-  const { origin, resolution, height } = mapMeta;
-
-  return {
-    x: x * resolution + origin[0],
-    y: (height - y) * resolution + origin[1],
-  };
-}
-
-const trajectoryPath = new Path2D();
-
-pathData.path.forEach(([x, y], index) => {
-  const point = worldToPixel(x, y);
+pathData.path.forEach((value, index) => {
+  const { x, y } = worldToPixel(value[0], value[1]);
 
   if (index === 0) {
-    trajectoryPath.moveTo(point.x, point.y);
+    trajectoryPath.moveTo(x, y);
   } else {
-    trajectoryPath.lineTo(point.x, point.y);
+    trajectoryPath.lineTo(x, y);
   }
 });
 
@@ -319,13 +312,46 @@ function drawPath() {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  ctx.strokeStyle = 'oklch(26.2% 0.051 172.552 / 20%)';
+  ctx.beginPath();
+  ctx.strokeStyle = TRAJECTORY_PATH_OUTLINE_COLOR;
   ctx.lineWidth = 9;
   ctx.stroke(trajectoryPath);
 
-  ctx.strokeStyle = 'oklch(69.6% 0.17 162.48)';
+  ctx.beginPath();
+  ctx.strokeStyle = TRAJECTORY_PATH_COLOR;
   ctx.lineWidth = 3;
   ctx.stroke(trajectoryPath);
+
+  ctx.restore();
+}
+
+const pathStart = worldToPixel(
+  pathData.path[pathData.path.length - 1][0],
+  pathData.path[pathData.path.length - 1][1],
+);
+const startRadius = 4;
+
+function drawPathStart() {
+  ctx.save();
+
+  const scale = transform.scale * sizes.pixelRatio;
+  ctx.setTransform(
+    scale,
+    0,
+    0,
+    scale,
+    transform.x * sizes.pixelRatio,
+    transform.y * sizes.pixelRatio,
+  );
+
+  ctx.fillStyle = Colors.WHITE;
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = TRAJECTORY_PATH_COLOR;
+
+  ctx.beginPath();
+  ctx.arc(pathStart.x, pathStart.y, startRadius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
 
   ctx.restore();
 }
