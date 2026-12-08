@@ -349,7 +349,7 @@ const pathStart = worldToPixel(
 );
 const pathEnd = worldToPixel(pathData.path[0][0], pathData.path[0][1]);
 const anchorRadius = 10;
-const anchorWidth = 3;
+const anchorWidth = 5;
 
 function drawPathAnchor() {
   ctx.save();
