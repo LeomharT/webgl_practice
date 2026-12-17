@@ -17,6 +17,10 @@ const sizes = {
   pixelRatio: Math.min(2, window.devicePixelRatio),
 };
 
+const system = {
+  dark: false,
+};
+
 const mapMeta = {
   width: 7865,
   height: 6498,
