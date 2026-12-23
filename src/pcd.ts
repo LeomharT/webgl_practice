@@ -2,7 +2,7 @@ import { Colors } from '@blueprintjs/colors';
 import * as EssentialsPlugin from '@tweakpane/plugin-essentials';
 import CameraControls from 'camera-controls';
 import { PointCloudOctree, PointColorType, PointShape, PointSizeType, Potree } from 'potree-core';
-import { Sphere, Vector3, WebGLRenderer } from 'three';
+import { Vector3, WebGLRenderer } from 'three';
 import { AxesHelper, Color, PerspectiveCamera, Scene, Timer } from 'three/webgpu';
 import { Pane } from 'tweakpane';
 import './style.css';
@@ -41,7 +41,7 @@ el?.append(renderer.domElement);
 const scene = new Scene();
 scene.background = new Color(Colors.BLACK);
 
-const camera = new PerspectiveCamera(70, sizes.width / sizes.height, 0.1, 10000);
+const camera = new PerspectiveCamera(55, sizes.width / sizes.height, 0.1, 10000);
 camera.position.set(3, 3, 3);
 camera.up = new Vector3(0, 0, 1);
 camera.lookAt(scene.position);
@@ -56,26 +56,35 @@ const timer = new Timer();
 const pointClouds: PointCloudOctree[] = [];
 
 const potree = new Potree();
+potree.pointBudget = 2_000_000;
 
-potree.loadPointCloud('/output/metadata.json', '').then((data) => {
+potree.loadPointCloud('/output/guiwan/metadata.json', '').then((data) => {
   const material = data.material;
 
   data.showBoundingBox = false;
   data.castShadow = true;
 
+  material.outputColorEncoding = material.inputColorEncoding;
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace(
       'vColor = rgba;',
-      'vColor = vec4(getElevation(), 1.0);',
+      `#ifdef color_type_height
+        vColor = fromLinear(vec4(getElevation(), 1.0));
+      #else
+        vColor = vec4(rgba.rgb, 1.0);
+      #endif`,
     );
   };
-  material.needsUpdate = true;
 
   // Point Cloud colors
   material.pointColorType = PointColorType.HEIGHT;
   material.heightMin = -21.024;
   material.heightMax = 32.875;
-  material.minSize = 10;
+  material.minSize = 2.5 * sizes.pixelRatio;
+  material.depthWrite = false;
+  material.depthTest = false;
+
+  material.needsUpdate = true;
 
   material.gradient = [
     [0.0, new Color('#0000ff')],
@@ -87,14 +96,10 @@ potree.loadPointCloud('/output/metadata.json', '').then((data) => {
   // material.color.set(Colors.WHITE);
 
   material.pointSizeType = PointSizeType.ADAPTIVE;
-  material.shape = PointShape.SQUARE;
-  material.size = 0.2;
+  material.shape = PointShape.CIRCLE;
+  material.size = 0.45;
 
-  const boxWorld = data.getBoundingBoxWorld();
-  const sphere = boxWorld.getBoundingSphere(new Sphere());
-
-  controls.rotateTo(Math.PI / 4, Math.PI / 3, false);
-  controls.fitToSphere(sphere, true);
+  controls.setLookAt(-158, -152, 18, -120, -93, -6, false);
 
   axesHelp.scale.setScalar(300);
 
@@ -103,6 +108,10 @@ potree.loadPointCloud('/output/metadata.json', '').then((data) => {
 
   // GUI
   const pointGui = pane.addFolder({ title: 'Point Cloude' });
+  pointGui.addBinding(material, 'pointColorType', {
+    label: '着色',
+    options: { 高程: PointColorType.HEIGHT, RGB: PointColorType.RGB },
+  });
   pointGui.addBinding(material, 'size', {
     step: 0.01,
     max: 3,
