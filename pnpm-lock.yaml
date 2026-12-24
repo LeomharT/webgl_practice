@@ -199,7 +199,7 @@ importers:
         version: 0.2.1(tweakpane@4.0.5)
       camera-controls:
         specifier: ^3.1.2
-        version: 3.1.2(three@0.187.0)
+        version: 3.1.2(three@0.188.0)
       gsap:
         specifier: ^3.15.1
         version: 3.15.1
@@ -211,10 +211,10 @@ importers:
         version: 6.1.1
       postprocessing:
         specifier: ^6.39.6
-        version: 6.39.6(three@0.187.0)
+        version: 6.39.6(three@0.188.0)
       potree-core:
         specifier: ^2.0.17
-        version: 2.0.17(three@0.187.0)
+        version: 2.0.17(three@0.188.0)
       sharp:
         specifier: ^0.35.6
         version: 0.35.6
@@ -222,14 +222,14 @@ importers:
         specifier: ^4.0.3
         version: 4.0.3
       three:
-        specifier: ^0.187.0
-        version: 0.187.0
+        specifier: ^0.188.0
+        version: 0.188.0
       three-custom-shader-material:
         specifier: ^6.4.0
-        version: 6.4.0(three@0.187.0)
+        version: 6.4.0(three@0.188.0)
       three-perf:
         specifier: ^1.0.11
-        version: 1.0.11(three@0.187.0)
+        version: 1.0.11(three@0.188.0)
       tweakpane:
         specifier: ^4.0.5
         version: 4.0.5
@@ -943,8 +943,8 @@ packages:
     peerDependencies:
       three: '>=0.170'
 
-  three@0.187.0:
-    resolution: {integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==}
+  three@0.188.0:
+    resolution: {integrity: sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==}
 
   tinyglobby@0.2.17:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
@@ -1325,9 +1325,9 @@ snapshots:
     dependencies:
       base64-js: 1.5.1
 
-  camera-controls@3.1.2(three@0.187.0):
+  camera-controls@3.1.2(three@0.188.0):
     dependencies:
-      three: 0.187.0
+      three: 0.188.0
 
   chevrotain@12.0.0:
     dependencies:
@@ -1424,14 +1424,14 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.3.0
 
-  postprocessing@6.39.6(three@0.187.0):
+  postprocessing@6.39.6(three@0.188.0):
     dependencies:
-      three: 0.187.0
+      three: 0.188.0
 
-  potree-core@2.0.17(three@0.187.0):
+  potree-core@2.0.17(three@0.188.0):
     dependencies:
       brotli: 1.3.3
-      three: 0.187.0
+      three: 0.188.0
 
   prettier-plugin-glsl@0.3.1(prettier@3.10.3):
     dependencies:
@@ -1503,34 +1503,34 @@ snapshots:
 
   source-map-js@1.3.0: {}
 
-  three-custom-shader-material@6.4.0(three@0.187.0):
+  three-custom-shader-material@6.4.0(three@0.188.0):
     dependencies:
-      three: 0.187.0
+      three: 0.188.0
 
-  three-perf@1.0.11(three@0.187.0):
+  three-perf@1.0.11(three@0.188.0):
     dependencies:
-      three: 0.187.0
-      troika-three-text: 0.52.5(three@0.187.0)
+      three: 0.188.0
+      troika-three-text: 0.52.5(three@0.188.0)
       tweakpane: 3.1.10
 
-  three@0.187.0: {}
+  three@0.188.0: {}
 
   tinyglobby@0.2.17:
     dependencies:
       fdir: 6.5.0(picomatch@4.0.7)
       picomatch: 4.0.7
 
-  troika-three-text@0.52.5(three@0.187.0):
+  troika-three-text@0.52.5(three@0.188.0):
     dependencies:
       bidi-js: 1.1.0
-      three: 0.187.0
-      troika-three-utils: 0.52.5(three@0.187.0)
+      three: 0.188.0
+      troika-three-utils: 0.52.5(three@0.188.0)
       troika-worker-utils: 0.52.0
       webgl-sdf-generator: 1.1.1
 
-  troika-three-utils@0.52.5(three@0.187.0):
+  troika-three-utils@0.52.5(three@0.188.0):
     dependencies:
-      three: 0.187.0
+      three: 0.188.0
 
   troika-worker-utils@0.52.0: {}
 

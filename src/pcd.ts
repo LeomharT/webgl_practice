@@ -1,7 +1,15 @@
 import { Colors } from '@blueprintjs/colors';
 import * as EssentialsPlugin from '@tweakpane/plugin-essentials';
 import CameraControls from 'camera-controls';
-import { PointCloudOctree, PointColorType, PointShape, PointSizeType, Potree } from 'potree-core';
+import {
+  PointCloudOctree,
+  PointColorType,
+  PointShape,
+  PointSizeType,
+  Potree,
+  PotreeRenderer,
+  SPECTRAL,
+} from 'potree-core';
 import { Vector3, WebGLRenderer } from 'three';
 import { AxesHelper, Color, PerspectiveCamera, Scene, Timer } from 'three/webgpu';
 import { Pane } from 'tweakpane';
@@ -38,6 +46,15 @@ renderer.setSize(sizes.width, sizes.height);
 renderer.setPixelRatio(sizes.pixelRatio);
 el?.append(renderer.domElement);
 
+const potreeRenderer = new PotreeRenderer({
+  edl: {
+    enabled: true,
+    radius: 1.4,
+    strength: 0.4,
+    opacity: 1,
+  },
+});
+
 const scene = new Scene();
 scene.background = new Color(Colors.BLACK);
 
@@ -69,7 +86,7 @@ potree.loadPointCloud('/output/guiwan/metadata.json', '').then((data) => {
     shader.vertexShader = shader.vertexShader.replace(
       'vColor = rgba;',
       `#ifdef color_type_height
-        vColor = fromLinear(vec4(getElevation(), 1.0));
+        vColor = vec4(getElevation(), 1.0);
       #else
         vColor = vec4(rgba.rgb, 1.0);
       #endif`,
@@ -81,22 +98,15 @@ potree.loadPointCloud('/output/guiwan/metadata.json', '').then((data) => {
   material.heightMin = -21.024;
   material.heightMax = 32.875;
   material.minSize = 2.5 * sizes.pixelRatio;
-  material.depthWrite = false;
-  material.depthTest = false;
+  material.depthWrite = true;
+  material.depthTest = true;
 
   material.needsUpdate = true;
-
-  material.gradient = [
-    [0.0, new Color('#0000ff')],
-    [0.25, new Color('#00ffff')],
-    [0.5, new Color('#00ff00')],
-    [0.75, new Color('#ffff00')],
-    [1.0, new Color('#ff0000')],
-  ];
+  material.gradient = SPECTRAL.map(([t, color]) => [t, color.clone().convertSRGBToLinear()]);
   // material.color.set(Colors.WHITE);
 
   material.pointSizeType = PointSizeType.ADAPTIVE;
-  material.shape = PointShape.CIRCLE;
+  material.shape = PointShape.SQUARE;
   material.size = 0.45;
 
   controls.setLookAt(-158, -152, 18, -120, -93, -6, false);
@@ -110,7 +120,10 @@ potree.loadPointCloud('/output/guiwan/metadata.json', '').then((data) => {
   const pointGui = pane.addFolder({ title: 'Point Cloude' });
   pointGui.addBinding(material, 'pointColorType', {
     label: '着色',
-    options: { 高程: PointColorType.HEIGHT, RGB: PointColorType.RGB },
+    options: {
+      Elevation: PointColorType.HEIGHT,
+      RGB: PointColorType.RGB,
+    },
   });
   pointGui.addBinding(material, 'size', {
     step: 0.01,
@@ -199,7 +212,13 @@ function render() {
   if (keys.KeyE) yaw(-rotateSpeed * dt);
 
   // RENDER
-  renderer.render(scene, camera);
+  // renderer.render(scene, camera);
+  potreeRenderer.render({
+    renderer,
+    scene,
+    camera,
+    pointClouds,
+  });
 
   // Animation
   requestAnimationFrame(render);
