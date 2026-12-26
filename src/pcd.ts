@@ -161,22 +161,10 @@ const fpsGraph: any = pane.addBlade({
   rows: 3,
 });
 
-const position = new Vector3();
-const target = new Vector3();
-const forward = new Vector3();
-const up = new Vector3(0, 0, 1);
-
 const rotateSpeed = 1.5;
 
 function yaw(angle: number) {
-  controls.getPosition(position);
-  controls.getTarget(target);
-
-  forward.subVectors(target, position).applyAxisAngle(up, angle);
-
-  target.copy(position).add(forward);
-
-  controls.setTarget(target.x, target.y, target.z, false);
+  controls.rotateAzimuthTo(controls.azimuthAngle + angle, true);
 }
 
 const speed = 5;
