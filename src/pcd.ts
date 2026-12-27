@@ -100,11 +100,8 @@ potree.loadPointCloud('/output/guiwan/metadata.json', '').then((data) => {
   material.minSize = 2.5 * sizes.pixelRatio;
   material.depthWrite = true;
   material.depthTest = true;
-
   material.needsUpdate = true;
   material.gradient = SPECTRAL.map(([t, color]) => [t, color.clone().convertSRGBToLinear()]);
-  // material.color.set(Colors.WHITE);
-
   material.pointSizeType = PointSizeType.ADAPTIVE;
   material.shape = PointShape.SQUARE;
   material.size = 0.45;
@@ -119,7 +116,7 @@ potree.loadPointCloud('/output/guiwan/metadata.json', '').then((data) => {
   // GUI
   const pointGui = pane.addFolder({ title: 'Point Cloude' });
   pointGui.addBinding(material, 'pointColorType', {
-    label: '着色',
+    label: 'Shader',
     options: {
       Elevation: PointColorType.HEIGHT,
       RGB: PointColorType.RGB,
@@ -132,17 +129,8 @@ potree.loadPointCloud('/output/guiwan/metadata.json', '').then((data) => {
   });
   pointGui.addBinding(material, 'color', { color: { type: 'float' } });
   pointGui.addBinding(data, 'showBoundingBox');
-  pointGui.addBinding(material, 'heightMin', {
-    min: -60,
-    max: 80,
-    step: 0.1,
-  });
-
-  pointGui.addBinding(material, 'heightMax', {
-    min: -60,
-    max: 80,
-    step: 0.1,
-  });
+  pointGui.addBinding(material, 'heightMin', { min: -60, max: 80, step: 0.1 });
+  pointGui.addBinding(material, 'heightMax', { min: -60, max: 80, step: 0.1 });
 });
 
 const axesHelp = new AxesHelper();
