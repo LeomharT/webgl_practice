@@ -88,12 +88,13 @@ potree.loadPointCloud('/output/guiwan/metadata.json', '').then((data) => {
       `#ifdef color_type_height
         vColor = vec4(getElevation(), 1.0);
       #else
-        vColor = vec4(rgba.rgb, 1.0);
+        vColor = rgba;
       #endif`,
     );
   };
 
   // Point Cloud colors
+  material.transparent = true;
   material.pointColorType = PointColorType.HEIGHT;
   material.heightMin = -21.024;
   material.heightMax = 32.875;
