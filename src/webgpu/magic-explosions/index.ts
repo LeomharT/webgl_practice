@@ -4,9 +4,13 @@ import { SkyMesh } from 'three/examples/jsm/objects/SkyMesh.js';
 import { bloom } from 'three/examples/jsm/tsl/display/BloomNode.js';
 import { Fn, length, pass, texture, uv, vec2 } from 'three/tsl';
 import {
+  ACESFilmicToneMapping,
+  CameraHelper,
+  DirectionalLight,
+  DirectionalLightHelper,
   MathUtils,
   Mesh,
-  MeshBasicNodeMaterial,
+  MeshStandardMaterial,
   PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
@@ -18,6 +22,7 @@ import {
   Vector3,
   WebGPURenderer,
 } from 'three/webgpu';
+import { Explosions } from './Explosions';
 CameraControls.install({ THREE: await import('three') });
 
 /**
@@ -46,6 +51,7 @@ renderer.setSize(sizes.width, sizes.height);
 renderer.setPixelRatio(sizes.pixelRatio);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = PCFShadowMap;
+renderer.toneMapping = ACESFilmicToneMapping;
 renderer.setAnimationLoop(render);
 document.querySelector('#root')?.append(renderer.domElement);
 
@@ -55,7 +61,7 @@ renderer.inspector = inspector;
 const scene = new Scene();
 
 const camera = new PerspectiveCamera(75, sizes.width / sizes.height, 0.1, 1000);
-camera.position.set(3, 3, 3);
+camera.position.set(2.25, 2.25, 2.25);
 camera.lookAt(scene.position);
 
 const controls = new CameraControls(camera, renderer.domElement);
@@ -93,7 +99,7 @@ const effectController = {
   mieCoefficient: 0.02,
   mieDirectionalG: 0.35,
   elevation: 0.4,
-  azimuth: 52,
+  azimuth: 131,
   cloudCoverage: 0.4,
   cloudDensity: 0.4,
   cloudElevation: 0.5,
@@ -119,12 +125,24 @@ const skyChanged = () => {
 
 skyChanged();
 skyGui.close();
-skyGui.add(effectController, 'elevation', 0, 360, 0.1).onChange(skyChanged);
-skyGui.add(effectController, 'azimuth', 0, 360, 1).onChange(skyChanged);
+skyGui.add(effectController, 'turbidity', 0.0, 20.0, 0.1).onChange(skyChanged);
+skyGui.add(effectController, 'rayleigh', 0.0, 4, 0.001).onChange(skyChanged);
+skyGui.add(effectController, 'mieCoefficient', 0.0, 0.1, 0.001).onChange(skyChanged);
+skyGui.add(effectController, 'mieDirectionalG', 0.0, 1, 0.001).onChange(skyChanged);
+skyGui.add(effectController, 'elevation', -10, 90, 0.1).onChange(skyChanged);
+skyGui.add(effectController, 'azimuth', -180, 180, 0.1).onChange(skyChanged);
+
+/**
+ * Explosions
+ */
+
+// Instance
+const explosions = new Explosions();
+scene.add(explosions.mesh);
 
 // Floor
 const floorGeometry = new PlaneGeometry(10, 10, 32, 32);
-const floorMaterial = new MeshBasicNodeMaterial({ transparent: true });
+const floorMaterial = new MeshStandardMaterial({ transparent: true });
 floorMaterial.colorNode = Fn(() => {
   const color = texture(floorTexture, uv());
   return color;
@@ -139,7 +157,24 @@ floorMaterial.opacityNode = Fn(() => {
 
 const floor = new Mesh(floorGeometry, floorMaterial);
 floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
 scene.add(floor);
+
+/**
+ * Lights
+ */
+
+const directionalLight = new DirectionalLight(0xffffff, 4);
+directionalLight.position.set(1, 0.5, -0.75).normalize().multiplyScalar(10);
+directionalLight.shadow.camera.near = 0.01;
+directionalLight.shadow.camera.far = 30;
+directionalLight.shadow.mapSize.set(1024, 1024);
+directionalLight.castShadow = true;
+directionalLight.shadow.radius = 5;
+directionalLight.shadow.normalBias = 0.1;
+scene.add(directionalLight);
+scene.add(new DirectionalLightHelper(directionalLight));
+scene.add(new CameraHelper(directionalLight.shadow.camera));
 
 /**
  * Events
