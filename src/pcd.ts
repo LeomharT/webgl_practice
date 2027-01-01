@@ -80,6 +80,7 @@ potree.loadPointCloud('/output/guiwan/metadata.json', '').then((data) => {
 
   data.showBoundingBox = false;
   data.castShadow = true;
+  data.frustumCulled = false;
 
   material.outputColorEncoding = material.inputColorEncoding;
   material.onBeforeCompile = (shader) => {
